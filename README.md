@@ -33,12 +33,13 @@ Upload an audio or video file, paste a **YouTube / MP3 / MP4 link**, or record f
 Requirements: macOS or Linux, Python 3.10+, internet for the one-time setup.
 
 ```bash
-cd /Users/bunty/Github/bunty-raghani/telegram-tinyasr-demo
+git clone https://github.com/bunty-raghani/telegram-tinyasr-demo.git
+cd telegram-tinyasr-demo
 ./scripts/setup.sh     # one-time: tools check, Rust + tinyasr build, models (~87 MB), yt-dlp venv
 ./run.sh               # starts http://127.0.0.1:8765 and opens your browser
 ```
 
-`scripts/setup.sh` is idempotent and skips anything already done. On this machine it has already been run — models, the native library and `.venv` are in place, so `./run.sh` is all you need.
+`scripts/setup.sh` is idempotent and skips anything already done; after the first run, `./run.sh` is all you need.
 
 `./run.sh --port 8770 --no-browser` works too. Environment variables: `PORT`, `HOST` (default `127.0.0.1`), `TINYASR_THREADS`, `TINYASR_DATA_DIR`, `TINYASR_MODELS_DIR`, `TINYASR_MAX_UPLOAD_MB`, `TINYASR_MAX_DOWNLOAD_MB`, `TINYASR_MAX_DURATION_MIN`, `TINYASR_ALLOW_LOCAL_URLS=1` (testing only), `TINYASR_LIB`, `YTDLP_BIN`, `FFMPEG_BIN`, `TINYASR_QUIET=1` (no request logs), `TINYASR_LOG_POLLS=1` (also log the UI’s job-status/media polling GETs).
 
@@ -71,7 +72,7 @@ Job pipeline: **download / upload → probe & store media → ffmpeg 16 kHz mono
 - **One job at a time**: queued jobs show their queue position, and a running job can be cancelled (download process / ffmpeg / decode loop are torn down, media is cleaned up if unsaved).
 - **Secrets/URLs**: only `http(s)` links are fetched; `file://` and private/loopback addresses are rejected by default (set `TINYASR_ALLOW_LOCAL_URLS=1` only for local tests). The server binds `127.0.0.1` by default.
 
-### Measured on this machine (Apple M2, 8 GB RAM, 4 performance cores)
+### Measured on the test machine (Apple M2, 8 GB RAM, 4 performance cores)
 
 | Workload | Audio | Time | Speed |
 | --- | --- | --- | --- |
