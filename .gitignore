@@ -1,0 +1,71 @@
+# ==============================================================================
+# Secrets and private local configuration — NEVER commit
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+*.secret*
+secrets/
+cookies.txt
+*.pem
+*.key
+
+# ==============================================================================
+# Local data: transcript library, uploaded/downloaded media, temp jobs
+# ==============================================================================
+data/
+temp/
+tmp/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ==============================================================================
+# Downloaded models (large binaries; fetched by scripts/setup.sh)
+# ==============================================================================
+models/*
+*.tzf
+*.tzf.gz
+*.tpar
+*.tpar.gz
+*.onnx
+*.onnx.gz
+*.bin
+
+# ==============================================================================
+# Vendored upstream source, native build output, virtualenvs
+# ==============================================================================
+vendor/
+native/
+target/
+*.dylib
+*.so
+*.a
+*.o
+*.wasm
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ==============================================================================
+# Logs, test artifacts, OS / editor noise
+# ==============================================================================
+*.log
+logs/
+.coverage
+htmlcov/
+.pytest_cache/
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp

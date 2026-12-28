@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TinyASR Studio — English + Hindi transcription on your Mac</title>
+  <meta name="description" content="A local transcription desk powered by Telegram's TinyASR: upload audio or video, paste YouTube, MP3 or MP4 links, or record your mic. English and Hindi, on your Mac.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-view="workspace">
+  <a class="skip-link" href="#main">Skip to workspace</a>
+
+  <header class="masthead">
+    <div class="masthead__ticker" aria-hidden="true"></div>
+    <div class="masthead__inner">
+      <div class="masthead__bar">
+        <a class="brand" href="#" data-nav="workspace" aria-label="TinyASR Studio home">
+          <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand__name">TinyASR <em>Studio</em></span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <button class="nav__tab is-active" type="button" data-nav="workspace">Workspace</button>
+          <button class="nav__tab" type="button" data-nav="library">Library <span class="nav__count" id="nav-count">0</span></button>
+        </nav>
+        <div class="status-chips" id="status-chips" aria-label="System status"></div>
+      </div>
+
+      <div class="hero">
+        <div class="hero__copy">
+          <p class="hero__kicker">Local speech-to-text · English &amp; हिंदी</p>
+          <h1 class="hero__title">Speak. We<br>write it down.</h1>
+          <p class="hero__hindi" lang="hi">बोलिए, हम लिखते हैं।</p>
+        </div>
+        <div class="hero__side">
+          <p class="hero__note">No cloud, no accounts, no API keys. TinyASR runs right here on this Mac — feed it a file, a YouTube or MP3 link, or your microphone.</p>
+          <div class="hero__langs" aria-label="Installed languages">
+            <span class="lang-pill"><b>EN</b> English</span>
+            <span class="lang-pill"><b>हि</b> Hindi</span>
+            <span class="lang-pill lang-pill--muted">RU · UK · MR · UR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== WORKSPACE ============================== -->
+    <section class="workspace" id="view-workspace" aria-label="Transcription workspace">
+      <aside class="panel controls" aria-label="Transcription controls">
+        <div class="panel__head">
+          <span class="panel__num">01</span>
+          <h2>Source</h2>
+        </div>
+
+        <div class="source-tabs" role="tablist" aria-label="Choose an audio source">
+          <button class="source-tab is-active" type="button" role="tab" aria-selected="true" data-source-tab="upload">Upload file</button>
+          <button class="source-tab" type="button" role="tab" aria-selected="false" data-source-tab="link">Paste link</button>
+          <button class="source-tab" type="button" role="tab" aria-selected="false" data-source-tab="record">Record</button>
+        </div>
+
+        <!-- Upload -->
+        <div class="source-pane" data-source-pane="upload">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop an audio or video file">
+            <svg class="dropzone__icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M24 32V18M24 18l-6 6M24 18l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="dropzone__title">Drop an audio or video file</p>
+            <p class="dropzone__hint">MP3, WAV, M4A, MP4, MOV, WebM · up to <span id="limit-upload">500</span> MB</p>
+            <span class="btn btn--outline btn--sm">Browse files</span>
+            <input type="file" id="file-input" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.webm,.mkv,.flac,.ogg,.opus,.aac" hidden>
+          </div>
+          <div class="chosen" id="chosen-file" hidden>
+            <span class="chosen__icon" id="chosen-icon" aria-hidden="true">♪</span>
+            <span class="chosen__text">
+              <strong id="chosen-name"></strong>
+              <small id="chosen-meta"></small>
+            </span>
+            <button class="icon-btn" id="chosen-remove" type="button" aria-label="Remove chosen file">✕</button>
+          </div>
+          <p class="hint">Or try a ready-made clip:
+            <button type="button" class="link-btn" data-sample="samples/en-sample.wav">English sample</button> ·
+            <button type="button" class="link-btn" data-sample="samples/hi-sample.wav">हिंदी sample</button>
+          </p>
+        </div>
+
+        <!-- Link -->
+        <div class="source-pane" data-source-pane="link" hidden>
+          <label class="field">
+            <span class="field__label">Video or audio link</span>
+            <div class="url-row">
+              <input id="url-input" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false">
+              <button id="url-paste" class="btn btn--outline btn--sm" type="button">Paste</button>
+            </div>
+          </label>
+          <div class="hint-chips" aria-label="Example link types">
+            <button type="button" class="hint-chip" data-example-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">YouTube example</button>
+            <span class="hint-chip hint-chip--static">Direct .mp3</span>
+            <span class="hint-chip hint-chip--static">Direct .mp4</span>
+            <span class="hint-chip hint-chip--static">Other yt-dlp sites</span>
+          </div>
+          <p class="hint" id="link-hint-text">Paste a YouTube link, a direct MP3 or MP4 URL, or any page yt-dlp understands. The media is fetched with yt-dlp / HTTP, converted with ffmpeg and transcribed here.</p>
+          <div class="chosen" id="chosen-url" hidden>
+            <span class="chosen__icon" aria-hidden="true">⛓</span>
+            <span class="chosen__text"><strong id="chosen-url-text"></strong><small>Link ready</small></span>
+            <button class="icon-btn" id="chosen-url-remove" type="button" aria-label="Clear link">✕</button>
+          </div>
+        </div>
+
+        <!-- Record -->
+        <div class="source-pane" data-source-pane="record" hidden>
+          <div class="recorder">
+            <button id="record-btn" class="rec-btn" type="button"><span class="rec-dot" aria-hidden="true"></span><span id="record-label">Start recording</span></button>
+            <div class="rec-meta">
+              <span class="rec-timer" id="rec-timer">00:00</span>
+              <span class="rec-level" id="rec-level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <p class="hint">Records from this Mac’s microphone. Press stop and the clip is loaded in <strong>Upload file</strong>, ready for you to transcribe.</p>
+          <p class="hint hint--warn" id="rec-warn" hidden></p>
+        </div>
+
+        <div class="panel__rule"></div>
+
+        <div class="panel__head">
+          <span class="panel__num">02</span>
+          <h2>Options</h2>
+        </div>
+
+        <div class="opt-grid">
+          <label class="field">
+            <span class="field__label">Language</span>
+            <select id="opt-language" aria-label="Recognition language"></select>
+          </label>
+          <label class="field">
+            <span class="field__label">Beam width</span>
+            <select id="opt-beam" aria-label="Beam width">
+              <option value="1">1 · Greedy — fastest</option>
+              <option value="2">2 · Lean</option>
+              <option value="4" selected>4 · Default — accurate</option>
+              <option value="6">6 · Thorough</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="switch-row">
+          <input type="checkbox" id="opt-paragraph" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="switch-row__text"><strong>Paragraph breaks</strong><small>tinypar adds line and paragraph breaks</small></span>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="opt-autosave" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="switch-row__text"><strong>Save to library</strong><small>Keep transcript, media and labels</small></span>
+        </label>
+
+        <details class="bias" id="bias-details">
+          <summary>
+            <span class="bias__title">Context biasing</span>
+            <small>Teach rare names &amp; words</small>
+          </summary>
+          <div class="bias__body">
+            <label class="field">
+              <span class="field__label">Names, title, channel <em>highest priority</em></span>
+              <input id="ctx-title" type="text" placeholder="e.g. Bunty Raghani, TinyASR, Mumbai" autocomplete="off">
+            </label>
+            <label class="field">
+              <span class="field__label">Caption</span>
+              <input id="ctx-caption" type="text" placeholder="Video caption or topic" autocomplete="off">
+            </label>
+            <label class="field">
+              <span class="field__label">Description / notes</span>
+              <textarea id="ctx-description" rows="2" placeholder="More words the recogniser should expect"></textarea>
+            </label>
+            <label class="field">
+              <span class="field__label">Bias strength <output id="ctx-score-out" for="ctx-score">1.5</output></span>
+              <input id="ctx-score" type="range" min="0" max="3" step="0.1" value="1.5">
+            </label>
+          </div>
+        </details>
+
+        <button id="transcribe-btn" class="btn btn--go" type="button" disabled>
+          <span id="transcribe-label">Transcribe</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="progress-card" id="progress-card" hidden aria-live="polite">
+          <div class="progress-card__top">
+            <span id="progress-stage">Queued</span>
+            <span id="progress-pct" class="mono">0%</span>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><i id="progress-fill"></i></div>
+          <p class="progress-card__msg" id="progress-msg"></p>
+          <button id="cancel-btn" class="link-btn link-btn--danger" type="button">Cancel this job</button>
+        </div>
+      </aside>
+
+      <section class="stage" id="stage" aria-label="Transcript and result">
+        <!-- Empty state -->
+        <div class="empty" id="result-empty">
+          <div class="empty__tape" aria-hidden="true">
+            <div class="empty__tape-head"><span class="mono">TAPE 001</span><span class="mono">00:00:14</span><span class="mono">EN / हि</span></div>
+            <div class="empty__wave" id="empty-wave"></div>
+            <div class="empty__tape-foot">
+              <span class="empty__snippet">“Hello everyone, welcome to TinyASR Studio…”</span>
+              <span class="empty__hindi" lang="hi">“नमस्ते दोस्तों…”</span>
+            </div>
+          </div>
+          <p class="eyebrow">Ready when you are</p>
+          <h2 class="empty__title">Three ways to turn audio into text.</h2>
+          <ul class="empty__list">
+            <li><span class="empty__k">Upload</span><span>Drop an MP3, WAV, MP4 or MOV on the left — or pick one of the sample clips.</span></li>
+            <li><span class="empty__k">Paste a link</span><span>YouTube, a direct MP3 or an MP4. We download it, pull out the audio with ffmpeg and transcribe locally.</span></li>
+            <li><span class="empty__k">Record</span><span>Capture your microphone in English or Hindi. Auto-detect picks the language with tinylid.</span></li>
+          </ul>
+          <p class="empty__foot">Word timestamps, paragraph breaks, context biasing and an offline library are built in. Nothing leaves this Mac.</p>
+        </div>
+
+        <!-- Result -->
+        <article class="result" id="result" hidden>
+          <header class="result__head">
+            <div class="result__titlewrap">
+              <input id="result-title" class="result__title" type="text" aria-label="Transcript title" placeholder="Untitled transcript" maxlength="200">
+              <p class="result__source" id="result-source"></p>
+            </div>
+            <div class="result__actions">
+              <button id="copy-btn" class="btn btn--outline btn--sm" type="button">Copy text</button>
+              <div class="menu" id="export-menu">
+                <button class="btn btn--outline btn--sm" id="export-btn" type="button" aria-haspopup="true" aria-expanded="false">Export <span aria-hidden="true">▾</span></button>
+                <div class="menu__list" id="export-list" hidden>
+                  <button type="button" data-export="txt"><b>.txt</b> Plain text</button>
+                  <button type="button" data-export="srt"><b>.srt</b> Subtitles</button>
+                  <button type="button" data-export="vtt"><b>.vtt</b> WebVTT captions</button>
+                  <button type="button" data-export="json"><b>.json</b> Full data + timestamps</button>
+                </div>
+              </div>
+              <button id="new-btn" class="btn btn--outline btn--sm" type="button">New</button>
+            </div>
+          </header>
+
+          <div class="player" id="player" hidden></div>
+          <div class="meta" id="result-meta"></div>
+
+          <div class="paper" id="transcript-paper">
+            <div class="paper__head" aria-hidden="true">
+              <span>Time</span><span>Transcript</span>
+            </div>
+            <div class="transcript" id="transcript" lang="en"></div>
+          </div>
+
+          <div class="livebar" id="livebar" hidden>
+            <span class="livebar__pulse" aria-hidden="true"></span>
+            <span id="livebar-text">Waiting for speech…</span>
+          </div>
+
+          <section class="labels" id="labels-panel" hidden aria-label="Labels and notes">
+            <div class="labels__head">
+              <div>
+                <h3>Your labels</h3>
+                <p>TinyASR doesn’t detect emotion — these are your own marks to organise the library.</p>
+              </div>
+              <span class="saved-badge" id="saved-badge" hidden>Saved</span>
+            </div>
+            <div class="reactions" id="reaction-buttons" role="group" aria-label="Reaction marker">
+              <button type="button" class="reaction" data-reaction="👍" aria-pressed="false"><span>👍</span>Useful</button>
+              <button type="button" class="reaction" data-reaction="🔥" aria-pressed="false"><span>🔥</span>Important</button>
+              <button type="button" class="reaction" data-reaction="❤️" aria-pressed="false"><span>❤️</span>Love</button>
+              <button type="button" class="reaction" data-reaction="😂" aria-pressed="false"><span>😂</span>Funny</button>
+              <button type="button" class="reaction" data-reaction="🤔" aria-pressed="false"><span>🤔</span>Follow up</button>
+              <button type="button" class="reaction" data-reaction="⭐" aria-pressed="false"><span>⭐</span>Revisit</button>
+            </div>
+            <div class="labels__grid">
+              <div class="field">
+                <span class="field__label">Tags</span>
+                <div class="tag-editor" id="tag-editor">
+                  <div class="tag-chips" id="tag-chips"></div>
+                  <input id="tag-input" type="text" placeholder="Add a tag, press Enter" autocomplete="off" maxlength="40">
+                </div>
+              </div>
+              <label class="field">
+                <span class="field__label">Notes</span>
+                <textarea id="result-notes" rows="2" placeholder="Anything worth remembering about this recording…" maxlength="5000"></textarea>
+              </label>
+            </div>
+            <div class="labels__foot">
+              <span class="save-state" id="save-state"></span>
+              <button id="save-entry-btn" class="btn btn--primary btn--sm" type="button" disabled>Save changes</button>
+              <button id="delete-entry-btn" class="btn btn--text btn--danger btn--sm" type="button">Delete</button>
+            </div>
+          </section>
+
+          <div class="unsaved" id="unsaved-panel" hidden>
+            <div><strong>This transcript isn’t saved yet.</strong><span>It was transcribed with “Save to library” turned off.</span></div>
+            <div class="unsaved__actions">
+              <button id="save-unsaved-btn" class="btn btn--primary btn--sm" type="button">Save to library</button>
+              <button id="discard-btn" class="btn btn--text btn--sm" type="button">Discard</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <!-- ============================== LIBRARY ============================== -->
+    <section class="library" id="view-library" aria-label="Saved transcript library" hidden>
+      <header class="library__head">
+        <div>
+          <p class="eyebrow">Saved transcripts</p>
+          <h2 class="library__title">The tape log</h2>
+        </div>
+        <p class="library__sub" id="library-sub">Every saved transcription lives on this Mac in <code>data/library.db</code>.</p>
+      </header>
+      <div class="library__tools">
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="lib-search" type="search" placeholder="Search titles, transcripts, notes, tags…" autocomplete="off">
+        </label>
+        <select id="lib-language" aria-label="Filter by language"><option value="">All languages</option></select>
+        <select id="lib-tag" aria-label="Filter by tag"><option value="">All tags</option></select>
+        <select id="lib-reaction" aria-label="Filter by reaction">
+          <option value="">Any reaction</option>
+          <option value="👍">👍 Useful</option>
+          <option value="🔥">🔥 Important</option>
+          <option value="❤️">❤️ Love</option>
+          <option value="😂">😂 Funny</option>
+          <option value="🤔">🤔 Follow up</option>
+          <option value="⭐">⭐ Revisit</option>
+        </select>
+      </div>
+      <div class="library__list" id="library-list"></div>
+      <div class="library__empty" id="library-empty" hidden>
+        <div class="empty__tape empty__tape--small" aria-hidden="true">
+          <div class="empty__wave" id="empty-wave-2"></div>
+        </div>
+        <h3>No saved transcripts yet.</h3>
+        <p>Transcribe a file, link or recording in the workspace and it will land here.</p>
+        <button class="btn btn--primary btn--sm" type="button" data-nav="workspace">Go to workspace</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>TinyASR Studio</strong> runs entirely on this machine. Engine: <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">tinyasr</a> (GPL-3.0-or-later) · Models: <a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener">TelegramMessenger/TinyASR</a> · VAD: Silero (MIT).</p>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
