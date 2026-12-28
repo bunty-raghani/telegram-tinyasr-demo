@@ -19,7 +19,7 @@ Notes from reading the Hugging Face model card ([TelegramMessenger/TinyASR](http
 | Automatic paragraph / line breaks | Optional **tinypar** model (`tinypar.tpar`, ~700 KB) inserts `"\n"` / `"\n\n"` join tokens | Yes — toggle “Paragraph breaks” in the UI |
 | Voice activity detection | Built-in **Silero VAD v5/v6** (`silero_vad.onnx`, ~1.9 MB) | Always active inside the library; also used by tinylid |
 | Spoken language identification | **tinylid** (`tinylid.bin`, ~3.9 MB, 78 languages, 4-bit Whisper-tiny encoder + VAD) | Auto-detect language mode, with confidence chips |
-| Context biasing | Title / caption / description weighted 2.0 / 1.3 / 1.0, default score 1.5; filters common single-token words using the model’s BPE vocab | Yes — “Context biasing” panel |
+| Context biasing | Title / caption / description weighted 2.0 / 1.3 / 1.0, default score 1.5; filters common single-token words using the model’s BPE vocab. Applied only with beam ≥ 2 (it is shallow fusion inside beam search) | Yes — “Context biasing” panel |
 | Beam width | Full-context pass beam (default 4, 1 = greedy) | Yes — 1 / 2 / 4 / 6 |
 | Multi-language packs | One language per recognition; e.g. hi pack has `hi` (Hinglish-friendly, inline English), `hi-Deva` (pure Devanagari), `mr`, `mr-Deva`, `ur` | Yes — language dropdown lists every installed code |
 | Threads / parallel-for | `tinyasr_set_threads` or custom pool | Yes — 4 performance cores on this M2 |

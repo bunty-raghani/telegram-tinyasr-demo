@@ -573,7 +573,7 @@ class JobManager:
             "beam": options["beam"],
             "paragraphs": options["paragraph"],
             "words": len(result["words"]),
-            "context_used": bool(options.get("context")),
+            "context_used": bool(options.get("context")) and int(options.get("beam") or 4) > 1,
             "detected_language": detected.get("lang") if detected else None,
             "detected_p": detected.get("p") if detected else None,
         }

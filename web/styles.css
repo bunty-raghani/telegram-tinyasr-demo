@@ -647,6 +647,7 @@ input[type="range"] {
   flex-direction: column;
   gap: 10px;
 }
+.bias__body > .hint { margin: 0; }
 
 /* Buttons */
 .btn {

@@ -17,7 +17,7 @@ Upload an audio or video file, paste a **YouTube / MP3 / MP4 link**, or record f
   - Language: auto-detect (tinylid) or pick a specific language/variant.
   - Beam width: 1 (greedy, fastest) / 2 / 4 (default) / 6.
   - Paragraph breaks with tinypar (on/off).
-  - Context biasing: names/title, caption, description, bias strength.
+  - Context biasing: names/title, caption, description, bias strength (needs beam width 2 or higher — it is applied inside the beam search).
   - Word timestamps, segment timestamps, click-a-word-to-play, karaoke highlight while playing.
   - Auto-save to library on/off.
 - **Result & library**
@@ -40,7 +40,7 @@ cd /Users/bunty/Github/bunty-raghani/telegram-tinyasr-demo
 
 `scripts/setup.sh` is idempotent and skips anything already done. On this machine it has already been run — models, the native library and `.venv` are in place, so `./run.sh` is all you need.
 
-`./run.sh --port 8770 --no-browser` works too. Environment variables: `PORT`, `HOST` (default `127.0.0.1`), `TINYASR_THREADS`, `TINYASR_DATA_DIR`, `TINYASR_MODELS_DIR`, `TINYASR_MAX_UPLOAD_MB`, `TINYASR_MAX_DOWNLOAD_MB`, `TINYASR_MAX_DURATION_MIN`, `TINYASR_ALLOW_LOCAL_URLS=1` (testing only), `TINYASR_LIB`, `YTDLP_BIN`, `FFMPEG_BIN`.
+`./run.sh --port 8770 --no-browser` works too. Environment variables: `PORT`, `HOST` (default `127.0.0.1`), `TINYASR_THREADS`, `TINYASR_DATA_DIR`, `TINYASR_MODELS_DIR`, `TINYASR_MAX_UPLOAD_MB`, `TINYASR_MAX_DOWNLOAD_MB`, `TINYASR_MAX_DURATION_MIN`, `TINYASR_ALLOW_LOCAL_URLS=1` (testing only), `TINYASR_LIB`, `YTDLP_BIN`, `FFMPEG_BIN`, `TINYASR_QUIET=1` (no request logs), `TINYASR_LOG_POLLS=1` (also log the UI’s job-status/media polling GETs).
 
 ### Try it in 30 seconds
 
@@ -103,6 +103,7 @@ telegram-tinyasr-demo/
 │   └── samples/            en-sample.wav, hi-sample.wav
 ├── tests/
 │   ├── test_api.py         end-to-end API tests (uploads, Hindi, context, validation, cancel, MP3/MP4 URLs, optional YouTube)
+│   ├── test_ytdlp.py       yt-dlp output pump tests with fake binaries (progress, errors, cancellation)
 │   └── test_units.py       build_segments unit tests
 ├── docs/
 │   ├── tinyasr-study.md    study of the HF model card + upstream repo + local findings
@@ -134,11 +135,11 @@ All endpoints are same-origin on `http://127.0.0.1:8765`.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v                     # runs 12 tests (the live YouTube test is skipped by default)
-TINYASR_TEST_YOUTUBE=1 python3 -m unittest discover -s tests -v   # also runs a live YouTube download test
+python3 -m unittest discover -s tests -v                     # runs 15 tests (the live YouTube test is skipped by default)
+TINYASR_TEST_YOUTUBE=1 python3 -m unittest discover -s tests -v   # 16 tests, including a live YouTube download
 ```
 
-The API tests start their own server on a free port with a temporary data directory, so they never touch your library. They cover: status, English + Hindi upload/auto-detect, `hi-Deva` variant, unsaved→saved flow, context biasing + greedy beam, validation, cancelling awaiting/running jobs, media Range requests, direct MP3 and MP4 URL jobs.
+The API tests start their own server on a free port with a temporary data directory, so they never touch your library. They cover: status, English + Hindi upload/auto-detect, `hi-Deva` variant, unsaved→saved flow, context biasing + greedy beam, validation, cancelling awaiting/running jobs, media Range requests, direct MP3 and MP4 URL jobs, static 404s. `tests/test_ytdlp.py` uses fake yt-dlp scripts to verify progress parsing, real error messages and download cancellation without network, and `tests/test_units.py` covers the segment builder.
 
 ## Adding more languages
 

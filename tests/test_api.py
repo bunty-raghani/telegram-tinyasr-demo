@@ -302,7 +302,8 @@ class StudioAPITests(unittest.TestCase):
             "context": {"title": "Bunty Raghani TinyASR", "caption": "Weekly demo", "description": "", "score": 2.0},
         })["id"])
         self.assertEqual(job["status"], "done", job.get("error"))
-        self.assertTrue(job["stats"]["context_used"])
+        # Greedy beam (1) does not run the context-biasing graph inside tinyasr's decoder.
+        self.assertFalse(job["stats"]["context_used"])
         self.assertEqual(job["stats"]["beam"], 1)
         self.assertEqual(job["result"]["beam"], 1)
         self.assertIn("Tiny ASR", job["result"]["text"])
@@ -312,6 +313,18 @@ class StudioAPITests(unittest.TestCase):
         self.assertEqual(status, 200)
         status, _, _ = self.request("GET", f"/api/media/{media_id}")
         self.assertEqual(status, 404)
+
+        # With beam >= 2 the bias is applied; the stats chip should say so.
+        job4 = self.wait_job(self.upload_job("en-sample.wav", EN_SAMPLE.read_bytes(), {
+            "language": "en", "beam": 4, "autosave": False,
+            "context": {"title": "Bunty Raghani TinyASR", "caption": "Weekly demo", "description": "", "score": 2.0},
+        })["id"])
+        self.assertEqual(job4["status"], "done", job4.get("error"))
+        self.assertTrue(job4["stats"]["context_used"])
+        # Biasing toward "TinyASR" can legitimately change the spacing of the spoken "Tiny A S R".
+        self.assertIn("tinyasr", job4["result"]["text"].replace(" ", "").lower())
+        status, _, _ = self.request("DELETE", f"/api/jobs/{job4['id']}")
+        self.assertEqual(status, 200)
 
     def test_05_validation_and_cancel(self):
         # unsupported upload extension
@@ -341,6 +354,11 @@ class StudioAPITests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/entries", {})[0], 400)
         self.assertEqual(self.request("PATCH", "/api/entries/nope", {})[0], 400)
         self.assertEqual(self.request("DELETE", "/api/entries/nope")[0], 404)
+        # missing static assets are real 404s; only extension-less app routes fall back to index.html
+        self.assertEqual(self.request("GET", "/telegram-media-downloader.meta.js")[0], 404)
+        self.assertEqual(self.request("GET", "/missing-asset.css")[0], 404)
+        self.assertEqual(self.request("GET", "/library")[0], 200)
+        self.assertEqual(self.request("GET", "/api/nope")[0], 404)
 
     def test_06_direct_mp3_and_mp4_links(self):
         mp3_url = f"http://127.0.0.1:{self.static_port}/clip.mp3"

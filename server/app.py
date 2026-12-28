@@ -123,8 +123,27 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------- helpers
     def log_message(self, fmt, *args):  # noqa: A003
-        if os.environ.get("TINYASR_QUIET", "0") != "1":
-            sys.stderr.write("[%s] %s\n" % (time.strftime("%H:%M:%S"), fmt % args))
+        if os.environ.get("TINYASR_QUIET", "0") == "1":
+            return
+        msg = fmt % args
+        # The UI polls job state several times a second and the browser fetches media in
+        # Range chunks; keep those successful GETs out of the terminal unless asked for.
+        if os.environ.get("TINYASR_LOG_POLLS", "0") != "1":
+            if re.match(r'^"GET /api/jobs/[a-f0-9]+ HTTP/1\.[01]" 200 ', msg):
+                return
+            if re.match(r'^"GET /api/media/[a-f0-9]+ HTTP/1\.[01]" 20[06] ', msg):
+                return
+        sys.stderr.write("[%s] %s\n" % (time.strftime("%H:%M:%S"), msg))
+        sys.stderr.flush()
+
+    def handle_one_request(self):
+        # Browsers routinely reset idle keep-alive connections and abort media Range
+        # requests while seeking. Those are normal disconnects, not server errors, so
+        # close quietly instead of letting socketserver print a traceback.
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            self.close_connection = True
 
     def _send_bytes(self, status: int, body: bytes, content_type: str, extra_headers: Optional[dict] = None) -> None:
         self.send_response(status)
@@ -381,8 +400,9 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             raise ApiError(404, "Not found")
         if not candidate.is_file():
-            # SPA-ish fallback for unknown non-API paths
-            if not path.startswith("/api/"):
+            # Only navigational routes (no file extension, e.g. /library) fall back to the
+            # app shell. A missing asset such as /foo.js must be a real 404, not index.html.
+            if not path.startswith("/api/") and "." not in Path(path).name:
                 candidate = WEB_DIR / "index.html"
             else:
                 raise ApiError(404, "Not found")
@@ -459,6 +479,13 @@ def build_server(host: str, port: int):
     class Server(ThreadingHTTPServer):
         daemon_threads = True
         allow_reuse_address = True
+
+        def handle_error(self, request, client_address):
+            # Disconnects during response writes are expected (seek/close in the browser).
+            exc = sys.exc_info()[1]
+            if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+                return
+            super().handle_error(request, client_address)
 
     httpd = Server((host, port), Handler)
     return httpd

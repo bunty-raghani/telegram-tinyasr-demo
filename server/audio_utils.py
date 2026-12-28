@@ -234,7 +234,7 @@ def _ytdlp_download(url: str, out_dir: Path, max_mb: int = MAX_DOWNLOAD_MB,
     if not ytdlp:
         raise AudioError("yt-dlp is not installed")
     out_tmpl = str(out_dir / "source.%(ext)s")
-    cmd = [ytdlp, "--no-playlist", "--newline", "--no-warnings", "--restrict-filenames",
+    cmd = [ytdlp, "--no-playlist", "--newline", "--progress", "--no-warnings", "--restrict-filenames",
            "--no-mtime", "--write-info-json", "-f", "bestaudio[ext=m4a]/bestaudio/best",
            "-o", out_tmpl, "--print", "after_move:filepath"]
     node = shutil.which("node") or ("/opt/homebrew/bin/node" if Path("/opt/homebrew/bin/node").exists() else None)
@@ -253,7 +253,7 @@ def _ytdlp_download(url: str, out_dir: Path, max_mb: int = MAX_DOWNLOAD_MB,
     last_pct = 0.0
 
     def pump() -> None:
-        nonlocal filepath, last_pct
+        nonlocal filepath, last_pct, lines
         assert proc.stdout is not None
         for raw in proc.stdout:
             line = raw.rstrip("\r\n")
@@ -261,7 +261,7 @@ def _ytdlp_download(url: str, out_dir: Path, max_mb: int = MAX_DOWNLOAD_MB,
                 continue
             lines.append(line)
             if len(lines) > 400:
-                lines = lines[-400:]
+                del lines[:-400]
             m = re.search(r"\[download\]\s+(\d+(?:\.\d+)?)%", line)
             if m:
                 pct = float(m.group(1)) / 100.0
@@ -281,17 +281,27 @@ def _ytdlp_download(url: str, out_dir: Path, max_mb: int = MAX_DOWNLOAD_MB,
     try:
         while proc.poll() is None:
             if cancel_event and cancel_event.is_set():
-                try:
-                    os.killpg(proc.pid, signal.SIGTERM)
-                except Exception:
-                    proc.kill()
-                proc.wait(timeout=5)
                 raise DownloadCancelled("Download cancelled")
             time.sleep(0.15)
-        reader.join(timeout=3)
     finally:
         if proc.poll() is None:
-            proc.kill()
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except Exception:
+                proc.kill()
+            try:
+                proc.wait(timeout=5)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+        reader.join(timeout=3)
+        if proc.stdout is not None:
+            try:
+                proc.stdout.close()
+            except Exception:
+                pass
     if proc.returncode != 0 and not filepath:
         errs = [l for l in lines if l.startswith("ERROR:")] or lines[-4:]
         msg = "\n".join(errs[-6:]) or f"yt-dlp exited with status {proc.returncode}"
